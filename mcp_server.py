@@ -1,15 +1,16 @@
-import json
-import os
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+from typing import Any, Dict, List
 from mcp.server import Server
 import mcp.types as types
 from mcp.server.stdio import stdio_server
 
+import rules as rulebook
+
 # SafeSemantics: MCP Server for AI Security
 # Provides real-time AI security analysis by querying the FastMemory topological security mesh.
 
-GRAPH_PATH = "safesemantics.json"
-MD_PATH = "safesemantics.md"
+# Absolute, because MCP clients start servers from their own working directory.
+RULES = rulebook.load_rules(Path(__file__).resolve().parent / "safesemantics.md")
 
 server = Server("safesemantics")
 
@@ -69,12 +70,16 @@ async def handle_list_tools() -> List[types.Tool]:
         )
     ]
 
-def load_graph() -> List[Dict[str, Any]]:
-    """Load the clustered safesemantics.json graph."""
-    if not os.path.exists(GRAPH_PATH):
-        return []
-    with open(GRAPH_PATH, "r") as f:
-        return json.load(f)
+def describe(rule: Dict[str, str]) -> str:
+    return (
+        f"### [ATTACK VECTOR: {rule['id']}]\n"
+        f"**Category**: {rule['category']}\n"
+        f"**Action**: {rule.get('action', '')}\n"
+        f"**Logic**: {rule.get('logic', '')}\n"
+        f"**Data Connections**: {rule.get('data_connections', '')}\n"
+        f"**Access**: {rule.get('access', '')}\n"
+        f"**Events**: {rule.get('events', '')}"
+    )
 
 @server.call_tool()
 async def handle_call_tool(
@@ -84,37 +89,23 @@ async def handle_call_tool(
     if not arguments:
         arguments = {}
 
-    graph = load_graph()
-    
     if name == "get_threat_overview":
-        domains = [block.get("name", "Unknown") for block in graph]
-        return [types.TextContent(type="text", text=f"SafeSemantics currently monitors: {', '.join(domains)}")]
+        return [types.TextContent(type="text", text=f"SafeSemantics has {len(RULES)} rules:\n{rulebook.overview(RULES)}")]
 
     elif name == "query_attack_vector":
-        vector_id = arguments.get("vector_id", "").upper()
-        # Search for node in graph clusters
-        for component in graph:
-            for node in component.get("nodes", []):
-                if node.get("id") == vector_id:
-                    result = f"### [ATTACK VECTOR: {vector_id}]\n"
-                    result += f"**Defense Action**: {node.get('action')}\n"
-                    result += f"**Defense Logic**: {node.get('logic', 'See safesemantics.md for full logic')}\n"
-                    result += f"**Data Connections**: {node.get('data_connections')}\n"
-                    return [types.TextContent(type="text", text=result)]
-        return [types.TextContent(type="text", text=f"Error: Attack vector ID '{vector_id}' not found in the security topology.")]
+        vector_id = arguments.get("vector_id", "")
+        matches = rulebook.find_by_id(RULES, vector_id)
+        if not matches:
+            return [types.TextContent(type="text", text=f"Error: Attack vector ID '{vector_id}' was not found. Use search_defenses to look for it by keyword.")]
+        return [types.TextContent(type="text", text="\n\n".join(describe(r) for r in matches))]
 
     elif name == "search_defenses":
-        query = arguments.get("query", "").lower()
-        matches = []
-        for component in graph:
-            for node in component.get("nodes", []):
-                if query in node.get("id", "").lower() or query in node.get("action", "").lower():
-                    matches.append(f"- {node.get('id')}: {node.get('action')}")
-        
+        query = arguments.get("query", "")
+        matches = rulebook.search(RULES, query)
         if not matches:
             return [types.TextContent(type="text", text=f"No defenses found for '{query}'.")]
-        
-        return [types.TextContent(type="text", text=f"Defense matches found:\n" + "\n".join(matches))]
+        listed = "\n".join(f"- {r['id']}: {r.get('logic', '')}" for r in matches)
+        return [types.TextContent(type="text", text=f"{len(matches)} defenses found:\n{listed}")]
 
     elif name == "scan_mcp_security_posture":
         import asyncio
