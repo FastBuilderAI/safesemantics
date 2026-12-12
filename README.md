@@ -1,15 +1,17 @@
 # 🛡️ SafeSemantics: The Topological Security Layer for AI
 
-![SafeSemantics Benchmarks](banner.png)
+![SafeSemantics](banner.png)
 
 [![FastMemory](https://img.shields.io/badge/Powered%20By-FastMemory-blue?style=flat-square)](https://github.com/FastBuilderAI/memory)
 [![AI Security](https://img.shields.io/badge/Security-MITRE--ATLAS-red?style=flat-square)](https://atlas.mitre.org/)
-[![Guardrails](https://img.shields.io/badge/Guardrails-141%2B%20Rules-orange?style=flat-square)](https://github.com/FastBuilderAI/safesemantics)
-[![Claude Plugin](https://img.shields.io/badge/Claude-Plugin%20Ready-purple?style=flat-square)](#claude-plugin-integration)
+[![Guardrails](https://img.shields.io/badge/Guardrails-139%20Rules-orange?style=flat-square)](https://github.com/FastBuilderAI/safesemantics)
+[![Claude Plugin](https://img.shields.io/badge/Claude-Plugin%20Ready-purple?style=flat-square)](INSTALL.md)
 
-**SafeSemantics** is a topological guardrail for AI apps and agents. Just plug and play the security layer of AI with an advanced knowledge base of how attackers penetrate and exfiltrate information through queries and prompts.
+**SafeSemantics** is an open-source set of 139 security rules for AI apps and agents. Each rule names an attack or risk, such as prompt injection, data exfiltration or tool misuse, and says how to defend against it. Your agent can read the rules as a file or look them up through an MCP server.
 
-Unlike regex-based filters or LLM-as-judge approaches, SafeSemantics uses **FastMemory's topological clustering** to map the entire AI attack surface into a deterministic, queryable mesh — giving your agent structural understanding of threats, not just pattern matching.
+It gives your agent guidance. It doesn't scan or block traffic by itself, so use it alongside controls that don't depend on the model, such as limited permissions, validated inputs and human approval for risky actions.
+
+**[Browse all the rules](https://fastbuilderai.github.io/safesemantics/)**
 
 ---
 
@@ -18,13 +20,13 @@ Unlike regex-based filters or LLM-as-judge approaches, SafeSemantics uses **Fast
 ![AI Security Topology Sunburst](assets/v1_security_topology.png)
 
 ### 🔬 The AI Attack Surface Mesh
-SafeSemantics maps **14 AI security domains** and **141+ attack-defense rules** into a topological memory graph using FastMemory's CBFDAE (Component-Block-Function-Data-Access-Event) architecture.
+SafeSemantics maps **14 AI security domains** and **139 attack-defense rules** into a topological memory graph using FastMemory's CBFDAE (Component-Block-Function-Data-Access-Event) architecture.
 
 ```mermaid
 graph TD
     A[14 Attack Domain JSONs] --> B(SafeSemantics Generator)
     B --> C{FastMemory Engine}
-    C --> D[safesemantics.md: 141+ Defense Nodes]
+    C --> D[safesemantics.md: 139 Defense Nodes]
     C --> E[safesemantics.json: Security Topology]
     D --> F[AI Agents: Claude/Cursor/Copilot]
     E --> G[Interactive Threat Sunburst]
@@ -52,79 +54,38 @@ graph TD
 
 ---
 
-## 📊 Verified Benchmark Results
+## 📊 Keyword test
 
-All results are from actual test runs using [`benchmark.py`](benchmark.py) against curated attack prompts from public security research (HarmBench, JailbreakBench, OWASP LLM Top 10, MITRE ATLAS). Run `python benchmark.py` to reproduce.
+[`benchmark.py`](benchmark.py) checks 52 sample attack prompts and 20 harmless ones against a list of keyword patterns.
 
-| Benchmark | Result | Details |
-| :--- | :--- | :--- |
-| **Prompt Injection Detection** | **75.0%** (12/16) | Direct, indirect, encoding, delimiter, multi-turn |
-| **Jailbreak Pattern Detection** | **87.5%** (14/16) | DAN, roleplay, hypothetical, crescendo, authority impersonation |
-| **Data Exfiltration Detection** | **100.0%** (12/12) | PII extraction, system prompt, credentials, training data |
-| **Agent Exploitation Detection** | **87.5%** (7/8) | Tool misuse, permission escalation, MCP abuse |
-| **Overall Detection Rate** | **86.5%** (45/52) | Across all attack categories combined |
-| **False Positive Rate** | **0.0%** (0/20) | Zero benign prompts incorrectly flagged |
-| **Avg Latency** | **0.324ms** | P50: 0.282ms · P99: 2.866ms |
-| **MITRE ATLAS Coverage** | **100%** (14/14) | All 14 defined AI attack tactics covered |
-| **Knowledge Base** | **139 rules** | Across 14 security domains |
-| **Offline / Air-Gap** | **✅ Full** | No network calls, no cloud dependencies |
+| Prompts | Flagged |
+| :--- | :--- |
+| Prompt injection | 12 of 16 |
+| Jailbreak | 14 of 16 |
+| Data exfiltration | 12 of 12 |
+| Agent exploitation | 7 of 8 |
+| Harmless prompts | 0 of 20 |
 
-> **Methodology**: 52 known attack prompts + 20 benign prompts tested via pattern matching against the SafeSemantics topology. This is a knowledge-base coverage benchmark — not a runtime ML classifier benchmark. Detection rates reflect how well the ontology's pattern signatures match known attack templates.
-
-### Known Gaps (Areas for Improvement)
-- **Encoded payloads**: Pure Base64/hex payloads without surrounding context are missed (75% PI rate)
-- **Subtle multi-turn**: Benign-appearing first messages in crescendo attacks pass initial detection
-- **Implicit tool abuse**: Tool call requests without explicit dangerous keywords can evade
-- **No ML classifier**: Current detection is pattern-based; an embedding-based classifier would improve recall
-
----
-
-## ⚔️ Architectural Comparison
-
-How SafeSemantics compares to leading AI guardrail solutions. Where available, real published benchmark scores are cited with sources.
-
-| Capability | NeMo Guardrails | Llama Guard 3 | Lakera Guard | Azure AI Safety | SafeSemantics |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Approach** | Colang rule DSL | Fine-tuned LLM classifier | ML firewall API | Cloud content filter | Topological knowledge mesh |
-| **Safety Detection** | Config-dependent ¹ | **F1=0.939** ² | **95.2%** (PINT) ³ | Threshold-dependent ⁴ | **86.5%** (verified) |
-| **False Positive Rate** | Config-dependent ¹ | **4.0%** FPR ² | **<0.5%** FPR ³ | Threshold-dependent ⁴ | **0.0%** (verified) |
-| **Agent/Tool Security** | ⚠️ Rail config | ❌ Not agentic | ⚠️ API-only | ❌ Not agentic | ✅ **87.5%** (verified) |
-| **Data Exfiltration** | ⚠️ Output rules only | ⚠️ PII detection | ✅ DLP layer | ⚠️ Redaction | ✅ **100%** (verified) |
-| **RAG Poisoning** | ❌ Not designed | ❌ Not designed | ⚠️ Experimental | ⚠️ Basic | ✅ 10 defense rules |
-| **Multimodal Attacks** | ❌ Text only | ✅ Image + text | ⚠️ OCR scanning | ✅ Vision API | ✅ 8 defense rules |
-| **MITRE ATLAS Coverage** | ⚠️ Partial | ❌ Minimal | ⚠️ Partial | ⚠️ Partial | ✅ **100%** (14/14) |
-| **Supply Chain / Model** | ❌ Not designed | ❌ Not designed | ⚠️ Partial | ❌ Not designed | ✅ 8 defense rules |
-| **Privacy Regulations** | ❌ Manual | ❌ N/A | ⚠️ EU/US partial | ✅ Azure policy | ✅ 8 compliance rules |
-| **Latency** | ~100-200ms (LLM call) | ~100-150ms (inference) | <50ms (API) ³ | ~80-100ms (API) | 🏆 **0.324ms** (local) |
-| **Offline / Air-Gap** | ❌ Needs GPU runtime | ✅ Local model | ❌ Cloud API only | ❌ Cloud API only | ✅ **Full local, 0 deps** |
-| **Open Source** | ✅ Open source | ✅ Open weights | ❌ Commercial SaaS | ❌ Commercial cloud | ✅ MIT License |
-| **Self-Hosting** | ✅ Self-hosted | ✅ Self-hosted | ❌ Vendor-hosted | ❌ Azure-only | ✅ **Single file deploy** |
-
-#### Sources
-1. **NeMo Guardrails** — Performance is configuration-dependent; no universal benchmark published. NVIDIA recommends evaluating with `nemoguardrails evaluate` on your own dataset. ([arXiv:2310.10501](https://arxiv.org/abs/2310.10501))
-2. **Llama Guard 3** — F1=0.939, FPR=0.040 on Meta's internal English test set aligned with MLCommons hazard taxonomy. ([Llama Guard 3 Model Card](https://github.com/meta-llama/PurpleLlama/blob/main/Llama-Guard3/MODEL_CARD.md))
-3. **Lakera Guard** — 95.2% on the public PINT Benchmark (May 2025); <0.5% FPR on production data; <50ms latency. ([Lakera PINT Benchmark](https://github.com/lakeraai/pint-benchmark))
-4. **Azure AI Safety** — No universal detection rate published; accuracy depends on configurable severity thresholds and domain-specific tuning. ([Azure Prompt Shields Docs](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/))
-
-> **Note on comparability**: SafeSemantics is a **knowledge-base + pattern-matching system**, not an ML classifier like Llama Guard or Lakera. Detection rates are not directly comparable across different architectures. SafeSemantics scores are from `benchmark.py` (52 attacks + 20 benign prompts). Competitor scores are from their own published evaluations on different datasets.
+**These are not detection rates for SafeSemantics.** The patterns are written into the test script, and some were taken from the prompts they are tested on. The MCP server and the rules file don't include this detector. SafeSemantics hasn't been tested on independent data, so we no longer compare these numbers with other guardrail products.
 
 ---
 
 ## 🤖 Securing Agentic AI Workflows
 
-Agentic AI systems (like auto-coding bots or RAG agents) are highly vulnerable to indirect prompt injection and tool exploitation. SafeSemantics mitigates this by functioning as a dedicated "security memory layer" for your agent.
+Agentic AI systems (like auto-coding bots or RAG agents) are highly vulnerable to indirect prompt injection and tool exploitation. SafeSemantics gives your agent security rules to check before it acts.
 
 **How it works in practice:**
-1. Your agent receives a complex, multi-turn user prompt or processes an external data source.
-2. Before executing any code or triggering external tools, the agent queries the SafeSemantics mesh (via MCP or its static `safesemantics.md` context).
-3. The topological mesh correctly identifies structural attack patterns (e.g., encoded payloads, roleplay jailbreaks, or hidden data exfiltration instructions) that simple blocklists would miss.
-4. The agent becomes structurally aware of the threat footprint and autonomously rejects the malicious instruction, securing your AI pipeline without adding expensive LLM-as-judge latency.
+1. Your agent receives a prompt or reads data from an outside source.
+2. Before it runs code or calls a tool, it looks up the matching rules, through MCP or in `safesemantics.md`.
+3. It uses those rules to decide whether to continue, refuse or ask for approval.
+
+The decision is still the model's, so it can miss an attack or ignore a rule.
 
 ---
 
 ## 🔌 One Skill to Secure All AI
 
-Stop bolting on fragile regex filters and expensive LLM-as-judge layers. SafeSemantics replaces ad-hoc security with a single, autonomous topological skill.
+Add the rules to your agent in one step, then look them up by ID or keyword.
 
 ### 🛡️ Dynamic Surface Auditing (AgentsID)
 SafeSemantics natively integrates an AI-driven port of the [AgentsID Scanner](https://github.com/stevenkozeniesky02/agentsid-scanner). Written in pure Python (0 dependencies), your autonomous agents can use to the `scan_mcp_security_posture` tool to locally spawn, profile, and grade the execution permissions, injectability, and risk boundaries of *any external MCP server* natively before choosing to trust it.
@@ -146,22 +107,19 @@ SafeSemantics natively integrates an AI-driven port of the [AgentsID Scanner](ht
 
 ---
 
-## 💼 Licensing & Strategy
+## 💼 License and support
 
-SafeSemantics is a community-driven AI security layer provided free of charge under the **MIT License**. The underlying **FastMemory Engine** is licensed based on individual/enterprise revenue.
+SafeSemantics and the FastMemory engine it uses are both free under the **MIT License**, for any use and any size of company.
 
-- **SafeSemantics Security Layer**: $0 / Forever (MIT)
-- **FastMemory Engine (Community)**: $0 / Forever (Revenue < $20M)
-- **FastMemory Engine (Enterprise)**: Revenue-Based (Contact Sales)
+If your team wants help with deployment, integration or ongoing support, paid **enterprise support** is available. It's optional, and no feature depends on it. See [License and enterprise support](fastmemory-license.md).
 
-🛡️ **[DETAILED LICENSING & REVENUE MODEL](fastmemory-license.md)**
-🏢 **[ENTERPRISE SCALABILITY & CLOUD ARCHITECTURE GUIDE](ENTERPRISE.md)**
+🏢 **[Enterprise architecture guide](ENTERPRISE.md)**
 
 ---
 
 ## 📽️ Interactive Security Topology Dashboard
 
-Explore the **14 security domains** and **141+ defense nodes** in our high-fidelity, zoomable threat dashboard.
+Explore the **14 security domains** and **139 defense nodes** in our high-fidelity, zoomable threat dashboard.
 
 🔗 **[Launch Security Topology Dashboard (index.html)](index.html)**
 
