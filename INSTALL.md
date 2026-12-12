@@ -49,10 +49,11 @@ Add the following to your `mcpServers` list (update the path to your local clone
 5. Command: `python3 /path/to/safesemantics/mcp_server.py`
 
 ### 3. Any MCP-Compatible Agent
-SafeSemantics exposes 3 tools via MCP:
+SafeSemantics exposes 4 tools via MCP:
 - `get_threat_overview` — List all monitored AI security domains
 - `query_attack_vector` — Query specific defense logic by ID (e.g., `PROMPT_INJ_01`)
 - `search_defenses` — Keyword search across the security topology
+- `scan_mcp_security_posture` — Start another MCP server and grade the tools it lists. This runs the command you give it on your machine, so only use it with servers you are willing to run
 
 ---
 
@@ -96,7 +97,5 @@ response = chain.invoke({
 
 ---
 
-## 💼 Enterprise Distribution
-For high-scale mesh deployments or air-gapped sync, please refer to:
-🔗 **[fastmemory-license.md](fastmemory-license.md)**
-🛡️🔐🧠
+## 💼 Support
+For help running this in production, see [License and enterprise support](fastmemory-license.md).

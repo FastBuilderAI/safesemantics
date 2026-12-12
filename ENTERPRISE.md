@@ -2,9 +2,11 @@
 
 Deploying the **SafeSemantics AI Security layer** across hundreds or thousands of autonomous AI agents requires a high-availability, low-latency, and highly observable architecture.
 
-Instead of relying on fragile regex filters or expensive, high-latency "LLM-as-a-judge" security hops, SafeSemantics allows your agents to cross-reference their actions against a pre-computed topological mesh of AI threats.
+SafeSemantics allows your agents to cross-reference their actions against a pre-computed topological mesh of AI threats.
 
 This guide details how to build the control plane, distribute the mesh, and integrate SOC telemetry in a Kubernetes / Cloud-Native enterprise environment with **zero external cloud API dependencies**.
+
+> **This is a reference design, not a ready-made deployment.** `mcp_server.py` talks over stdio only, so the sidecar below needs an HTTP bridge that you provide. There is no published container image, so build your own. SafeSemantics also doesn't block actions or emit logs: your agent has to do both.
 
 ---
 
@@ -112,11 +114,11 @@ spec:
 
       # 2. The SafeSemantics Security Sidecar
       - name: safesemantics-sidecar
-        image: fastbuilder/safesemantics:latest
+        image: my-corp/safesemantics:v1 # Build this yourself, with an HTTP bridge to mcp_server.py
         volumeMounts:
         - name: mesh-volume
-          mountPath: /app/safesemantics.json
-          subPath: safesemantics.json
+          mountPath: /app/safesemantics.md
+          subPath: safesemantics.md
 ```
 * **Pros:** Strict separation of concerns. Security engineers can push an update to the sidecar's memory mesh without redeploying the core marketing agent codebase.
 

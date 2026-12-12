@@ -1,25 +1,11 @@
-# FastMemory Engine: Revenue-Based Licensing (Commercial)
+# License and enterprise support
 
-This document specifies the commercial licensing terms for the **FastMemory Cognitive Engine**, which powers the SafeSemantics AI security layer.
+## License
+**SafeSemantics** and the **FastMemory** engine it uses are both open source under the [MIT License](LICENSE). You can use them for personal, commercial or organizational work, whatever your company's size or revenue. You don't need a license key.
 
-## 🏆 Licensing Model
+This replaces an earlier version of this page, which described a revenue-based license for FastMemory.
 
-The FastMemory engine is free for individuals and small enterprises, and revenue-scaled for large organizations.
+## Enterprise support
+Paid support is available for teams that want help running SafeSemantics or FastMemory in production. It's optional, and the software is the same with or without it.
 
-### 1. Community License ($0)
-**Eligibility**:
-- Individuals (Developers, Students, Researchers).
-- Open Source Projects.
-- **Enterprises with < $20,000,000 Annual Revenue**.
-
-### 2. Enterprise License (Revenue-Scaled)
-**Eligibility**:
-- **Enterprises with > $20,000,000 Annual Revenue**.
-- Organizations requiring specialized production support, air-gapped sync, or HIPAA/SOC2 compliance certification.
-
-## 🤝 Relationship with SafeSemantics
-While the **SafeSemantics AI Security Layer** (the 14-domain attack topology and associated scripts) is 100% MIT Open Source, the high-performance **FastMemory Engine** used to cluster and retrieve defense logic is subject to this revenue-based model.
-
-For enterprise license keys or quote requests, please contact:
-🔗 **enterprise@fastbuilder.ai**
-🛡️🔐🧠
+To ask about support, contact **enterprise@fastbuilder.ai**.
