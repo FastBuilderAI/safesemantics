@@ -1,2 +1,4 @@
-fastmemory>=0.1.0
-mcp
+# The server uses the 1.x API.
+mcp>=1.2,<2
+# Only needed to regenerate the rule graph with generate.py.
+fastmemory>=0.4.11
